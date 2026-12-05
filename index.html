@@ -6,120 +6,278 @@
     <!-- Tab title and icon disguised as Google Drive -->
     <title>My Drive - Google Drive</title>
     <link rel="icon" href="https://gstatic.com">
+    <link href="https://googleapis.com" rel="stylesheet">
     
     <style>
         :root {
-            --bg-color: #121212;
-            --card-color: #1e1e1e;
-            --text-color: #ffffff;
-            --accent-color: #4f46e5;
-            --panic-color: #dc2626;
+            --bg-dark: #090d16;
+            --glass-bg: rgba(255, 255, 255, 0.04);
+            --glass-hover: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+            --panic-gradient: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
         body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            padding: 20px;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 24px;
+            overflow-x: hidden;
+            position: relative;
         }
 
-        /* Header & Panic Button */
+        /* Animated Aurora & Grid Background */
+        .bg-effects {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(110px);
+            opacity: 0.45;
+            animation: float 16s infinite alternate ease-in-out;
+        }
+
+        .orb-1 {
+            width: 450px;
+            height: 450px;
+            background: #4f46e5;
+            top: -120px;
+            left: -100px;
+        }
+
+        .orb-2 {
+            width: 500px;
+            height: 500px;
+            background: #9333ea;
+            bottom: -150px;
+            right: -100px;
+            animation-delay: -5s;
+        }
+
+        .orb-3 {
+            width: 350px;
+            height: 350px;
+            background: #0ea5e9;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(40px, -40px) scale(1.1); }
+        }
+
+        /* Layout Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Glass Header */
         header {
             display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
             justify-content: space-between;
             align-items: center;
-            padding: 15px 25px;
-            background-color: var(--card-color);
+            padding: 18px 28px;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            margin-bottom: 36px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent-gradient);
             border-radius: 12px;
-            margin-bottom: 30px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
         }
 
         h1 {
-            font-size: 1.5rem;
-            letter-spacing: 1px;
+            font-size: 1.45rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, #fff, #cbd5e1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        /* Search Input */
+        .search-box {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            width: 220px;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .search-box::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-box:focus {
+            border-color: #818cf8;
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+        }
+
+        /* Panic Button */
         .panic-btn {
-            background-color: var(--panic-color);
+            background: var(--panic-gradient);
             color: white;
-            border: none;
+            border: 1px solid rgba(255, 255, 255, 0.15);
             padding: 10px 20px;
-            font-size: 1rem;
-            font-weight: bold;
-            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            border-radius: 12px;
             cursor: pointer;
-            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.35);
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
         }
 
         .panic-btn:hover {
-            background-color: #b91c1c;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.55);
+        }
+
+        .panic-btn:active {
+            transform: translateY(0);
         }
 
         /* Game Grid */
         .game-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 20px;
-            max-width: 1200px;
-            margin: 0 auto;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 24px;
         }
 
         .game-card {
-            background-color: var(--card-color);
-            border-radius: 12px;
-            padding: 20px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 24px 20px;
             text-align: center;
-            transition: transform 0.2s, box-shadow 0.2s;
+            transition: all 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
             display: flex;
             flex-direction: column;
+            align-items: center;
             justify-content: space-between;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
         }
 
         .game-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 15px rgba(0,0,0,0.4);
+            transform: translateY(-6px);
+            background: var(--glass-hover);
+            border-color: rgba(168, 85, 247, 0.45);
+            box-shadow: 0 18px 35px rgba(0, 0, 0, 0.45), 0 0 25px rgba(99, 102, 241, 0.2);
+        }
+
+        .game-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 16px;
+            transition: transform 0.25s ease;
+        }
+
+        .game-card:hover .game-icon {
+            transform: scale(1.08);
         }
 
         .game-title {
-            font-size: 1.2rem;
-            margin-bottom: 15px;
-            font-weight: 600;
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+            color: var(--text-main);
         }
 
         .play-btn {
-            background-color: var(--accent-color);
+            background: var(--accent-gradient);
             color: white;
             border: none;
-            padding: 10px;
-            border-radius: 6px;
-            font-size: 1rem;
+            padding: 11px 16px;
+            border-radius: 12px;
+            font-size: 0.95rem;
             cursor: pointer;
-            font-weight: bold;
+            font-weight: 700;
             width: 100%;
-            transition: background 0.2s;
+            letter-spacing: 0.3px;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
+            transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
         }
 
         .play-btn:hover {
-            background-color: #4338ca;
+            opacity: 0.95;
+            box-shadow: 0 6px 20px rgba(168, 85, 247, 0.45);
         }
 
         /* Fullscreen Game Player Overlay */
         #game-player {
             display: none;
             position: fixed;
-            top: 0;
-            left: 0;
+            inset: 0;
             width: 100vw;
             height: 100vh;
-            background-color: #000;
+            background-color: #05080f;
             z-index: 1000;
             flex-direction: column;
         }
@@ -128,22 +286,25 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 10px 20px;
-            background-color: var(--card-color);
+            padding: 12px 24px;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
         }
 
         .close-btn {
-            background-color: #4b5563;
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            border: 1px solid var(--glass-border);
+            padding: 9px 16px;
+            border-radius: 10px;
             cursor: pointer;
-            font-weight: bold;
+            font-weight: 600;
+            transition: background 0.2s;
         }
 
         .close-btn:hover {
-            background-color: #374151;
+            background: rgba(255, 255, 255, 0.15);
         }
 
         iframe {
@@ -155,20 +316,35 @@
 </head>
 <body>
 
-    <header>
-        <h1>🕹️ Arcade Hub</h1>
-        <!-- Panic Button -->
-        <button class="panic-btn" onclick="triggerPanic()">🚨 PANIC (Press `)</button>
-    </header>
+    <!-- Animated Background Layer -->
+    <div class="bg-effects">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
 
-    <!-- Game Buttons Container (Automatically populated by JavaScript) -->
-    <div class="game-grid" id="game-grid"></div>
+    <div class="container">
+        <header>
+            <div class="brand">
+                <div class="brand-icon">🕹️</div>
+                <h1>Arcade Hub</h1>
+            </div>
+
+            <div class="header-controls">
+                <input type="text" id="search-input" class="search-box" placeholder="Search games..." onkeyup="filterGames()">
+                <button class="panic-btn" onclick="triggerPanic()">🚨 PANIC (Press `)</button>
+            </div>
+        </header>
+
+        <!-- Game Buttons Container -->
+        <div class="game-grid" id="game-grid"></div>
+    </div>
 
     <!-- Built-in Game Player -->
     <div id="game-player">
         <div class="player-bar">
             <button class="close-btn" onclick="closeGame()">⬅ Back to Games</button>
-            <span id="current-game-title" style="font-weight: bold;">Playing Game</span>
+            <span id="current-game-title" style="font-weight: 700; font-size: 1.05rem;">Playing Game</span>
             <button class="panic-btn" onclick="triggerPanic()">🚨 PANIC (Press `)</button>
         </div>
         <iframe id="game-frame" src=""></iframe>
@@ -187,11 +363,11 @@
 
         // 3. Your list of games (Copy and paste a line to add more!):
         const gamesList = [
-            { name: "2048", url: "https://play2048.co" },
-            { name: "Hextris", url: "https://hextris.io" },
-            { name: "Dino Run", url: "https://chromedino.com" },
-            { name: "Flappy Bird", url: "https://flappybird.io" },
-            { name: "Snake", url: "https://playsnake.org" }
+            { name: "2048", icon: "🔢", url: "https://play2048.co" },
+            { name: "Hextris", icon: "⬡", url: "https://hextris.io" },
+            { name: "Dino Run", icon: "🦖", url: "https://chromedino.com" },
+            { name: "Flappy Bird", icon: "🐦", url: "https://flappybird.io" },
+            { name: "Snake", icon: "🐍", url: "https://playsnake.org" }
         ];
 
         // ==========================================
@@ -202,19 +378,30 @@
         const gamePlayer = document.getElementById("game-player");
         const gameFrame = document.getElementById("game-frame");
         const currentGameTitle = document.getElementById("current-game-title");
+        const searchInput = document.getElementById("search-input");
 
         // Build game buttons from the list above
-        function loadGames() {
+        function loadGames(gamesToRender = gamesList) {
             gameGrid.innerHTML = "";
-            gamesList.forEach(game => {
+            gamesToRender.forEach(game => {
                 const card = document.createElement("div");
                 card.className = "game-card";
                 card.innerHTML = `
+                    <div class="game-icon">${game.icon || "🎮"}</div>
                     <div class="game-title">${game.name}</div>
-                    <button class="play-btn" onclick="openGame('${game.name}', '${game.url}')">Play</button>
+                    <button class="play-btn" onclick="openGame('${game.name}', '${game.url}')">Play Now</button>
                 `;
                 gameGrid.appendChild(card);
             });
+        }
+
+        // Filter games via search bar
+        function filterGames() {
+            const query = searchInput.value.toLowerCase();
+            const filtered = gamesList.filter(game => 
+                game.name.toLowerCase().includes(query)
+            );
+            loadGames(filtered);
         }
 
         // Open game inside the built-in player
@@ -227,10 +414,10 @@
         // Close game player
         function closeGame() {
             gamePlayer.style.display = "none";
-            gameFrame.src = ""; // Stops game audio
+            gameFrame.src = "";
         }
 
-        // Panic function (replaces current tab history so Back button won't reveal the site)
+        // Panic function (replaces current tab history)
         function triggerPanic() {
             window.location.replace(panicUrl);
         }
